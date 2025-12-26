@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Task Manager with Pomodoro</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-image: url('a10.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      font-family: Optima;
+      font-size: 2rem;
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px; /* small consistent spacing */
+    }
+
+    .left-panel h1,
+    .left-panel h2 {
+      margin: 0;
+      padding: 0;
+    }
+
+    .left-panel button {
+      margin: 5px 0;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .left-panel button:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .timer {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+    }
+
+    .timer h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .time-display {
+      font-size: 2.5rem;
+      margin: 10px 0;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 20px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: limegreen;
+      transition: width 1s linear;
+    }
+
+    .right-panel {
+      padding: 40px;
+    }
+
+    #taskList {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    #taskList li {
+      background: rgba(255, 255, 255, 0.2);
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-text {
+      flex: 1;
+      margin: 0 10px;
+    }
+
+    .delete-btn {
+      background: crimson;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: darkred;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <!-- Left column -->
+  <div class="left-panel">
+    <h1>Home</h1>
+    <button onclick="window.location.href='p1.html';">Click me</button>
+
+    <h2>Add New Task</h2>
+    <button onclick="getInput()">Click me</button>
+
+    <!-- Pomodoro Timer -->
+    <div class="timer">
+      <h2>Pomodoro Timer</h2>
+      <div class="time-display" id="time">25:00</div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progress"></div>
+      </div>
+      <button onclick="startTimer()">Start</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div class="right-panel">
+    <h2>Task List</h2>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    // Task adding
+    function getInput() {
+      const userValue = prompt("Please enter a new task:");
+      if (userValue && userValue.trim() !== "") {
+        const li = document.createElement("li");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+
+        const taskText = document.createElement("span");
+        taskText.textContent = userValue;
+        taskText.className = "task-text";
+
+        checkbox.onchange = function() {
+          taskText.classList.toggle("completed", checkbox.checked);
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = function() {
+          li.remove();
+        };
+
+        li.appendChild(checkbox);
+        li.appendChild(taskText);
+        li.appendChild(deleteBtn);
+
+        document.getElementById("taskList").appendChild(li);
+      } else {
+        alert("No task entered!");
+      }
+    }
+
+    // Pomodoro Timer with progress bar
+    let timer;
+    let timeLeft = 25 * 60; // default 25 minutes
+    let totalTime = 25 * 60;
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("time").textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+      const progressPercent = (timeLeft / totalTime) * 100;
+      document.getElementById("progress").style.width = progressPercent + "%";
+    }
+
+    function startTimer() {
+      if (timer) return; // prevent multiple intervals
+      timer = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateDisplay();
+        } else {
+          clearInterval(timer);
+          timer = null;
+          alert("Pomodoro complete! Take a break.");
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      timer = null;
+      timeLeft = totalTime;
+      updateDisplay();
+    }
+
+    // Initialize display
+    updateDisplay();
+  </script>
+</body>
+</html>

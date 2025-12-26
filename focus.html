@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<head>
+
+  <title>Focus Session with Home</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background-image: url('a8.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      font-family: Optima;
+      font-size: 2rem;
+    }
+
+    .home-section {
+      margin-bottom: 30px;
+    }
+
+    .home-section h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .home-btn {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .home-btn:hover {
+      background: darkcyan;
+    }
+
+    .focus-session {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+    }
+
+    .focus-session h2 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .time-display {
+      font-size: 2.5rem;
+      margin: 15px 0;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 20px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: dodgerblue;
+      transition: width 1s linear;
+    }
+
+    input {
+      padding: 5px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      margin: 5px 0;
+      text-align: center;
+      width: 80px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Section -->
+  <div class="home-section">
+    <h1>Home</h1>
+    <button class="home-btn" onclick="window.location.href='p1.html';">Click me</button>
+  </div>
+
+  <!-- Focus Session Block -->
+  <div class="focus-session">
+    <h2>Focus Session</h2>
+    <label for="duration">Set minutes:</label>
+    <input type="number" id="duration" value="30" min="1">
+    <div class="time-display" id="focusTime">30:00</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="focusProgress"></div>
+    </div>
+    <button onclick="startFocus()">Start</button>
+    <button onclick="resetFocus()">Reset</button>
+  </div>
+
+  <script>
+    let focusTimer;
+    let focusTimeLeft;
+    let totalFocusTime;
+
+    function setDuration() {
+      const minutes = parseInt(document.getElementById("duration").value) || 30;
+      focusTimeLeft = minutes * 60;
+      totalFocusTime = minutes * 60;
+      updateFocusDisplay();
+    }
+
+    function updateFocusDisplay() {
+      const minutes = Math.floor(focusTimeLeft / 60);
+      const seconds = focusTimeLeft % 60;
+      document.getElementById("focusTime").textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+      const progressPercent = (focusTimeLeft / totalFocusTime) * 100;
+      document.getElementById("focusProgress").style.width = progressPercent + "%";
+    }
+
+    function startFocus() {
+      if (focusTimer) return; // prevent multiple intervals
+      setDuration(); // initialize based on input
+      focusTimer = setInterval(() => {
+        if (focusTimeLeft > 0) {
+          focusTimeLeft--;
+          updateFocusDisplay();
+        } else {
+          clearInterval(focusTimer);
+          focusTimer = null;
+          alert("Focus session complete! Well done.");
+        }
+      }, 1000);
+    }
+
+    function resetFocus() {
+      clearInterval(focusTimer);
+      focusTimer = null;
+      setDuration();
+    }
+
+    // Initialize display
+    setDuration();
+  </script>
+</body>
+</html>

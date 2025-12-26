@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<head>
+  <title>Kanban Board</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      background-image: url('a1.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      font-family: Optima;
+      font-size: 2rem;
+    }
+
+    .home-section {
+      margin: 20px 0;
+    }
+
+    .home-section h1 {
+      margin: 0;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .home-btn {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .kanban {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      width: 90%;
+      margin-top: 40px;
+    }
+
+    .column {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 10px;
+      width: 30%;
+      min-height: 300px;
+    }
+
+    .column h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      color: white;
+      text-align: center;
+    }
+
+    .column button {
+      margin: 10px 0;
+      padding: 8px 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .column button:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      color: white;
+      min-height: 200px;
+    }
+
+    li {
+      background: rgba(255,255,255,0.2);
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      cursor: grab;
+    }
+
+    li.dragging {
+      opacity: 0.5;
+    }
+
+    .task-text {
+      flex: 1;
+      margin: 0 10px;
+      color: white;
+    }
+
+    .delete-btn {
+      background: crimson;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Section -->
+  <div class="home-section">
+    <h1>Home</h1>
+    <button class="home-btn" onclick="window.location.href='p1.html';">Click me</button>
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban">
+    <div class="column">
+      <h2>To Do</h2>
+      <button onclick="addTask('todoList')">Add Task</button>
+      <ul id="todoList"></ul>
+    </div>
+    <div class="column">
+      <h2>In Progress</h2>
+      <button onclick="addTask('progressList')">Add Task</button>
+      <ul id="progressList"></ul>
+    </div>
+    <div class="column">
+      <h2>Done</h2>
+      <button onclick="addTask('doneList')">Add Task</button>
+      <ul id="doneList"></ul>
+    </div>
+  </div>
+
+  <script>
+    function addTask(listId) {
+      const task = prompt("Enter your task:");
+      if (task && task.trim() !== "") {
+        const li = createTaskElement(task);
+        document.getElementById(listId).appendChild(li);
+        saveTasks();
+      } else {
+        alert("No task entered!");
+      }
+    }
+
+    function createTaskElement(task) {
+      const li = document.createElement("li");
+      li.draggable = true;
+
+      // Task text
+      const taskText = document.createElement("span");
+      taskText.textContent = task;
+      taskText.className = "task-text";
+
+      // Delete button
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.className = "delete-btn";
+      deleteBtn.onclick = function() {
+        li.remove();
+        saveTasks();
+      };
+
+      // Drag events
+      li.addEventListener("dragstart", () => li.classList.add("dragging"));
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        saveTasks();
+      });
+
+      li.appendChild(taskText);
+      li.appendChild(deleteBtn);
+
+      return li;
+    }
+
+    function enableDragAndDrop() {
+      const lists = document.querySelectorAll("ul");
+      lists.forEach(list => {
+        list.addEventListener("dragover", e => {
+          e.preventDefault();
+          const dragging = document.querySelector(".dragging");
+          if (dragging) list.appendChild(dragging);
+        });
+      });
+    }
+
+    function saveTasks() {
+      const data = {
+        todo: document.getElementById("todoList").innerHTML,
+        progress: document.getElementById("progressList").innerHTML,
+        done: document.getElementById("doneList").innerHTML
+      };
+      localStorage.setItem("kanbanData", JSON.stringify(data));
+    }
+
+    function loadTasks() {
+      const data = JSON.parse(localStorage.getItem("kanbanData"));
+      if (data) {
+        document.getElementById("todoList").innerHTML = data.todo;
+        document.getElementById("progressList").innerHTML = data.progress;
+        document.getElementById("doneList").innerHTML = data.done;
+
+        // Reattach events to loaded tasks
+        document.querySelectorAll("li").forEach(li => {
+          const deleteBtn = li.querySelector(".delete-btn");
+          deleteBtn.onclick = function() {
+            li.remove();
+            saveTasks();
+          };
+          li.draggable = true;
+          li.addEventListener("dragstart", () => li.classList.add("dragging"));
+          li.addEventListener("dragend", () => {
+            li.classList.remove("dragging");
+            saveTasks();
+          });
+        });
+      }
+    }
+
+    window.onload = function() {
+      loadTasks();
+      enableDragAndDrop();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<head>
+  <title>Task Manager</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-image: url('a12.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      font-family: Optima;
+      font-size: 200%;
+     
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .left-panel h1,
+    .left-panel h2 {
+      margin: 0;
+      padding: 0;
+    }
+
+        .right-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      padding: 40px;
+    }
+
+    #taskList {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    #taskList li {
+      background: rgba(255, 255, 255, 0.2);
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Align checkbox, text, and delete button */
+    .task-text {
+      flex: 1;              /* take up remaining space */
+      margin: 0 10px;       /* spacing around text */
+    }
+
+    
+    .completed {
+      text-decoration: line-through;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <!-- Left column -->
+  <div class="left-panel">
+    <h1>Home</h1>
+    <button onclick="window.location.href='p1.html';">Click me</button>
+	<hr>
+    <h2>Add New Task</h2>
+    <button onclick="getInput()">Click me</button>
+  </div>
+
+  <!-- Right column -->
+  <div class="right-panel">
+    <h2>Task List</h2>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    function getInput() {
+      const userValue = prompt("Please enter a new task:");
+      if (userValue && userValue.trim() !== "") {
+        const li = document.createElement("li");
+
+        // Checkbox
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+
+        // Task text
+        const taskText = document.createElement("span");
+        taskText.textContent = userValue;
+        taskText.className = "task-text";
+
+        checkbox.onchange = function() {
+          taskText.classList.toggle("completed", checkbox.checked);
+        };
+
+        // Delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = function() {
+          li.remove();
+        };
+
+        // Assemble task item
+        li.appendChild(checkbox);
+        li.appendChild(taskText);
+        li.appendChild(deleteBtn);
+
+        document.getElementById("taskList").appendChild(li);
+      } else {
+        alert("No task entered!");
+      }
+    }
+  </script>
+</body>
+</html>
